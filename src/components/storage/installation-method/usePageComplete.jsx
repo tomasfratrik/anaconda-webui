@@ -67,7 +67,7 @@ export const useStorageComplete = () => {
 const useApplyStorageOnReview = () => {
     const [validationPending, setValidationPending] = useState(false);
     const [validationReport, setValidationReport] = useState(null);
-    const { appliedPartitioning, partitioning } = useContext(StorageContext);
+    const { appliedPartitioning, partitioning, reclaimActions } = useContext(StorageContext);
     const { setStepNotification } = useContext(PageContext) ?? {};
     const devices = useOriginalDevices();
     const partitioningPath = partitioning?.path;
@@ -82,7 +82,7 @@ const useApplyStorageOnReview = () => {
         setValidationPending(true);
         (async () => {
             try {
-                const { validationReport } = await applyStorage({ devices, partitioning: partitioningPath });
+                const { validationReport } = await applyStorage({ devices, partitioning: partitioningPath, reclaimActions });
                 setValidationReport(validationReport);
                 setStepNotification?.(createStorageValidationNotification(validationReport, step));
             } catch (ex) {
@@ -91,7 +91,7 @@ const useApplyStorageOnReview = () => {
                 setValidationPending(false);
             }
         })();
-    }, [appliedPartitioning, devices, partitioningPath, setStepNotification]);
+    }, [appliedPartitioning, devices, partitioningPath, reclaimActions, setStepNotification]);
 
     return { validationPending, validationReport };
 };

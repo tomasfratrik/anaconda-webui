@@ -93,7 +93,7 @@ const getExcludeKey = device => device.mountPoint || device.format;
  * per scheme and file system with nothing excluded. Then configure the request
  * itself, so the last configured partitioning is always the one that gets saved.
  */
-const usePreview = ({ reclaimActions, request }) => {
+const usePreview = ({ reclaimActions, request, storageScenarioId }) => {
     const [preview, setPreview] = useState({ isLoading: true });
     const mountPointsCache = useRef({});
     const queue = useRef(Promise.resolve());
@@ -107,7 +107,7 @@ const usePreview = ({ reclaimActions, request }) => {
         // Show the spinner, and the checkboxes when this scheme was seen before.
         setPreview({ isLoading: true, schemeMountPoints: mountPointsCache.current[key] });
 
-        const configure = toConfigure => createPartitioningFromRequest({ configure: true, reclaimActions, request: toConfigure })
+        const configure = toConfigure => createPartitioningFromRequest({ configure: true, reclaimActions, request: toConfigure, storageScenarioId })
                 .then(({ layout }) => layout);
 
         const timer = setTimeout(() => {
@@ -144,7 +144,7 @@ const usePreview = ({ reclaimActions, request }) => {
             cancelled = true;
             clearTimeout(timer);
         };
-    }, [reclaimActions, request]);
+    }, [reclaimActions, request, storageScenarioId]);
 
     return preview;
 };
@@ -243,7 +243,7 @@ const LayoutPreview = ({ devices, error }) => {
 };
 
 const ConfigureModal = ({ initialConfig, initialRequest, onCancel, onSave, reclaimActions }) => {
-    const { partitioningOptions } = useContext(StorageContext);
+    const { partitioningOptions, storageScenarioId } = useContext(StorageContext);
     const { supportedFileSystems } = partitioningOptions;
     const schemes = partitioningOptions.supportedSchemes.map(describeScheme);
     const constraints = useMountPointConstraints();
@@ -258,7 +258,7 @@ const ConfigureModal = ({ initialConfig, initialRequest, onCancel, onSave, recla
         () => getAutopartDBusRequest({ ...config, baseRequest: initialRequest, hasFileSystemType }),
         [config, hasFileSystemType, initialRequest]
     );
-    const { devices, error, isLoading, schemeMountPoints } = usePreview({ reclaimActions, request });
+    const { devices, error, isLoading, schemeMountPoints } = usePreview({ reclaimActions, request, storageScenarioId });
 
     // Mount points the platform needs to boot are not negotiable.
     const required = (constraints ?? []).map(constraint => constraint["mount-point"].v);
@@ -393,10 +393,12 @@ export const PartitioningScheme = () => {
     // soon as the screen is left and remounted.
     const config = getAutopartConfiguration(
         partitioning.requests[0],
-        partitioningOptions.defaultFileSystem
+        partitioningOptions.defaultFileSystem,
+        partitioningOptions.defaultScheme
     );
     const scheme = describeScheme(
-        partitioningOptions.supportedSchemes.find(s => s.id === config.scheme)
+        partitioningOptions.supportedSchemes.find(s => s.id === config.scheme) ??
+        { hasFileSystemType: false, id: config.scheme }
     );
 
     const openModal = async () => {

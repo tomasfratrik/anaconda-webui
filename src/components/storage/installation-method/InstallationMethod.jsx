@@ -119,7 +119,6 @@ const CustomFooter = ({ dispatch, isReclaimSpaceCheckboxChecked }) => {
             const part = await getNewPartitioning({
                 currentPartitioning: partitioning,
                 homeReuseOptions,
-                method: "AUTOMATIC",
                 storageScenarioId,
             });
             setNewPartitioning(part);

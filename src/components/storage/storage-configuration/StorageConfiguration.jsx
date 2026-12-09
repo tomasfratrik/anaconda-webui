@@ -78,7 +78,7 @@ const GuidedStorageConfiguration = ({ dispatch, onCritFail }) => {
 
 const CustomFooter = () => {
     const { setIsFormDisabled, setIsFormValid, setStepNotification } = useContext(PageContext) ?? {};
-    const { luks, partitioning } = useContext(StorageContext);
+    const { luks, partitioning, reclaimActions } = useContext(StorageContext);
     const devices = useOriginalDevices();
     const step = SCREEN_ID;
     const [partitioningApplied, setPartitioningApplied] = useState(false);
@@ -99,6 +99,7 @@ const CustomFooter = () => {
                 devices,
                 luks,
                 partitioning: partitioning.path,
+                reclaimActions,
                 requests: partitioning.requests,
             });
             const notification = createStorageValidationNotification(validationReport, step);
